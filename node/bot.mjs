@@ -328,11 +328,28 @@ async function tick() {
 
   let placed = 0;
   for (const intent of intents.slice(0, PARAMS.maxOrdersPerTick)) {
-    try {
-      await placeOrder(counter++, intent.symbol, intent.side, intent.qty);
-      placed++;
-    } catch (e) {
-      log(`order failed ${intent.side} ${intent.symbol}: ${e.message}`);
+    // Venue volume_cap: one order may not exceed 10% of the venue's
+    // 1-minute volume in that symbol, which is far below Coinbase volume
+    // for these sizes. On that refusal, halve the quantity and retry with
+    // a fresh tag, down to the venue minimum; the remainder is picked up
+    // by later ticks as the target delta persists.
+    let qty = intent.qty;
+    for (let attempt = 0; attempt <= 6; attempt++) {
+      try {
+        await placeOrder(counter++, intent.symbol, intent.side, qty);
+        placed++;
+        if (attempt > 0) log(`  volume_cap slice accepted at qty=${fmtQty(qty)} after ${attempt} halving(s)`);
+        break;
+      } catch (e) {
+        const capped = /volume_cap/i.test(e.message);
+        const halved = qty / 2;
+        if (!capped || attempt === 6 || halved < (minQty.get(intent.symbol) ?? 0)) {
+          log(`order failed ${intent.side} ${intent.symbol}: ${e.message}`);
+          break;
+        }
+        log(`  volume_cap refusal ${intent.side} ${intent.symbol} qty=${fmtQty(qty)}; halving to ${fmtQty(halved)}`);
+        qty = halved;
+      }
     }
   }
   log(`tick done: ${placed} order(s) ${DRY_RUN ? "intended" : "placed"}, ${intents.length} intent(s)`);
