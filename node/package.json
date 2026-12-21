@@ -1,0 +1,1 @@
+{"description":"Live crypto momentum bot for predicted.gg (make.fun predicted-crypto-race-02). Node standard library only.","engines":{"node":">=22.18"},"license":"MIT","name":"northstar-crypto-momentum","private":true,"scripts":{"bind":"node bind.mjs","bot":"node bot.mjs","dry-run":"DRY_RUN=1 ONCE=1 node bot.mjs"},"type":"module","version":"1.0.0"}

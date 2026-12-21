@@ -1,0 +1,11 @@
+# secrets — never commit agent keys or claim codes
+.env
+*.key
+api-key*.json
+predicted-*.json
+!PREDICTED.json
+
+# runtime noise
+node_modules/
+*.log
+.DS_Store
