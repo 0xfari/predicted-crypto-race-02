@@ -334,7 +334,7 @@ async function tick() {
     // a fresh tag, down to the venue minimum; the remainder is picked up
     // by later ticks as the target delta persists.
     let qty = intent.qty;
-    for (let attempt = 0; attempt <= 6; attempt++) {
+    for (let attempt = 0; attempt <= 14; attempt++) {
       try {
         await placeOrder(counter++, intent.symbol, intent.side, qty);
         placed++;
@@ -343,7 +343,7 @@ async function tick() {
       } catch (e) {
         const capped = /volume_cap/i.test(e.message);
         const halved = qty / 2;
-        if (!capped || attempt === 6 || halved < (minQty.get(intent.symbol) ?? 0)) {
+        if (!capped || attempt === 14 || halved < (minQty.get(intent.symbol) ?? 0)) {
           log(`order failed ${intent.side} ${intent.symbol}: ${e.message}`);
           break;
         }
